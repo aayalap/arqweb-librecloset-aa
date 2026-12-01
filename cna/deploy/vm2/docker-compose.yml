@@ -139,7 +139,26 @@ services:
       - /tmp
     deploy: *small
 
+
+  # ---------- S4 auth-svc (Variante C - Primer Final) ----------
+  auth-svc:
+    build: ../../services/auth-svc
+    image: auth-svc:${IMAGE_TAG:-1.0.0}
+    restart: unless-stopped
+    environment:
+      JWT_SECRET: "${AUTH_JWT_SECRET}"
+      AUTH_DATABASE_PATH: /data/auth.db
+    ports:
+      - "192.168.56.11:8006:8000"
+    volumes:
+      - authdata:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    deploy: *small
+
 volumes:
   rabbitdata:
   calendardata:
   statsdata:
+  authdata:
