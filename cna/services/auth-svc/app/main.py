@@ -10,7 +10,9 @@ from jwt import InvalidTokenError
 from app.config import JWT_TTL_SECONDS
 from app.security import verify_secret, create_token, decode_token
 from app.storage import init_db, get_client, connect, is_revoked
-
+from prometheus_client import generate_latest, CONTENT_TYPE_LATEST
+from fastapi.responses import Response
+from app.observability import ( record_decision, record_issued_token)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
@@ -57,6 +59,12 @@ def issue_token(
     grant_type: str = Form("client_credentials")
 ):
     if grant_type != "client_credentials":
+        record_decision(
+            result="error",
+            client_id=client_id,
+            operation="issue_token"
+        )
+
         return JSONResponse(
             status_code=400,
             content={
@@ -70,6 +78,12 @@ def issue_token(
         client_secret,
         client["secret_hash"]
     ):
+        record_decision(
+            result="invalid_client",
+            client_id=client_id,
+            operation="issue_token"
+        )
+
         return JSONResponse(
             status_code=401,
             headers={
@@ -84,6 +98,13 @@ def issue_token(
     scopes = client["scope"].split()
 
     token = create_token(client_id, scopes)
+
+    claims = decode_token(token)
+
+    record_issued_token(
+        client_id=client_id,
+        jti=claims["jti"]
+    )
 
     return JSONResponse(
         headers={
@@ -116,11 +137,13 @@ def validate_token(
     x_required_scope: str | None = Header(default=None)
 ):
     if not authorization:
+        record_decision(result="invalid_token")
         return unauthorized()
 
     parts = authorization.split()
 
     if len(parts) != 2 or parts[0].lower() != "bearer":
+        record_decision(result="invalid_token")
         return unauthorized()
 
     token = parts[1]
@@ -129,14 +152,47 @@ def validate_token(
         claims = decode_token(token)
 
     except InvalidTokenError:
+        record_decision(result="invalid_token")
         return unauthorized()
 
-    if is_revoked(claims["jti"]):
+    client_id = claims["sub"]
+    jti = claims["jti"]
+
+    try:
+        revoked = is_revoked(jti)
+
+    except Exception:
+        record_decision(
+            result="error",
+            client_id=client_id,
+            jti=jti
+        )
+
+        return JSONResponse(
+            status_code=503,
+            content={
+                "error": "service_unavailable"
+            }
+        )
+
+    if revoked:
+        record_decision(
+            result="revoked",
+            client_id=client_id,
+            jti=jti
+        )
+
         return unauthorized()
 
     scopes = claims["scope"].split()
 
     if x_required_scope and x_required_scope not in scopes:
+        record_decision(
+            result="insufficient_scope",
+            client_id=client_id,
+            jti=jti
+        )
+
         return JSONResponse(
             status_code=403,
             content={
@@ -145,14 +201,20 @@ def validate_token(
             }
         )
 
+    record_decision(
+        result="success",
+        client_id=client_id,
+        jti=jti
+    )
+
     return JSONResponse(
         status_code=200,
         content={
             "status": "authorized"
         },
         headers={
-            "X-Client-ID": claims["sub"],
-            "X-Token-JTI": claims["jti"]
+            "X-Client-ID": client_id,
+            "X-Token-JTI": jti
         }
     )
 
@@ -174,9 +236,32 @@ def revoke(
 
     jti = str(request.jti)
 
-    revoke_token(
-        jti,
-        int(time.time()) + JWT_TTL_SECONDS
+    try:
+        revoke_token(
+            jti,
+            int(time.time()) + JWT_TTL_SECONDS
+        )
+
+    except Exception:
+        record_decision(
+            result="error",
+            client_id=validation.headers["X-Client-ID"],
+            jti=jti,
+            operation="revoke"
+        )
+
+        return JSONResponse(
+            status_code=503,
+            content={
+                "error": "service_unavailable"
+            }
+        )
+
+    record_decision(
+        result="success",
+        client_id=validation.headers["X-Client-ID"],
+        jti=jti,
+        operation="revoke"
     )
 
     return JSONResponse(
@@ -185,4 +270,11 @@ def revoke(
             "status": "revoked",
             "jti": jti
         }
+    )
+
+@app.get("/metrics")
+def metrics():
+    return Response(
+        content=generate_latest(),
+        media_type=CONTENT_TYPE_LATEST
     )

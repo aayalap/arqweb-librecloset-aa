@@ -1,0 +1,11 @@
+# HELP auth_requests_total Total de decisiones de autenticacion y autorizacion
+# TYPE auth_requests_total counter
+auth_requests_total{result="success"} 6.0
+auth_requests_total{result="invalid_client"} 1.0
+auth_requests_total{result="invalid_token"} 1.0
+auth_requests_total{result="insufficient_scope"} 1.0
+auth_requests_total{result="revoked"} 1.0
+auth_requests_total{result="error"} 0.0
+# HELP auth_tokens_issued_total Total de tokens JWT emitidos correctamente
+# TYPE auth_tokens_issued_total counter
+auth_tokens_issued_total 2.0
