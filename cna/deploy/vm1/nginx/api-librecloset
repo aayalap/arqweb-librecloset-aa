@@ -4,6 +4,7 @@ log_format api_json escape=json '{"timestamp":"$time_iso8601","service":"gateway
 
 upstream calendar_svc { server 192.168.56.11:8001; keepalive 8; }
 upstream stats_svc    { server 192.168.56.11:8002; keepalive 8; }
+upstream auth_svc     { server 192.168.56.11:8006; keepalive 8; }
 upstream weather_svc  {
     server 192.168.56.11:8003 max_fails=1 fail_timeout=10s;
     server 192.168.56.11:8004 max_fails=1 fail_timeout=10s;
@@ -51,16 +52,61 @@ server {
 
     include /etc/nginx/snippets/api-routes/*.conf;
 
+    # Validacion interna de JWT
+    location = /_auth_validate {
+        internal;
+
+        proxy_pass http://auth_svc/internal/validate;
+        proxy_method GET;
+        proxy_pass_request_body off;
+
+        proxy_set_header Content-Length "";
+        proxy_set_header Authorization $http_authorization;
+        proxy_set_header X-Request-ID $request_id;
+
+        proxy_cache off;
+        proxy_connect_timeout 2s;
+        proxy_read_timeout 3s;
+    }
+
+    # Emision de JWT: unica excepcion publica
+    location = /v2/auth/token {
+        auth_request off;
+        proxy_pass http://auth_svc;
+    }
+
+    # Proteger rutas /v2 no reconocidas
+    location /v2/ {
+        auth_request /_auth_validate;
+        proxy_pass http://auth_svc/internal/not-found;
+    }
+
+    location = /v2 {
+        auth_request /_auth_validate;
+        proxy_pass http://auth_svc/internal/not-found;
+    }
+
     location / {
         default_type application/json;
         return 404 '{"error":"not_found","request_id":"$request_id"}';
     }
 
-    error_page 502 503 504 = @down;
+    error_page 500 502 503 504 = @down;
+    error_page 401 = @unauthorized;
+    error_page 403 = @forbidden;
     error_page 429 = @ratelimited;
+
     location @down {
         default_type application/json;
         return 503 '{"error":"service_unavailable","detail":"el servicio no esta disponible","request_id":"$request_id"}';
+    }
+    location @unauthorized {
+        default_type application/json;
+        return 401 '{"error":"invalid_token","detail":"Token ausente, invalido, expirado o revocado","request_id":"$request_id"}';
+    }
+    location @forbidden {
+        default_type application/json;
+        return 403 '{"error":"insufficient_scope","request_id":"$request_id"}';
     }
     location @ratelimited {
         default_type application/json;

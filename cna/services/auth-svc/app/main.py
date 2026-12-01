@@ -1,12 +1,14 @@
 
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Form
+from fastapi import FastAPI, Form, Header
 from fastapi.responses import JSONResponse
 
+from jwt import InvalidTokenError
+
 from app.config import JWT_TTL_SECONDS
-from app.security import verify_secret, create_token
-from app.storage import init_db, get_client, connect
+from app.security import verify_secret, create_token, decode_token
+from app.storage import init_db, get_client, connect, is_revoked
 
 
 @asynccontextmanager
@@ -93,5 +95,51 @@ def issue_token(
             "token_type": "Bearer",
             "expires_in": JWT_TTL_SECONDS,
             "scope": client["scope"]
+        }
+    )
+
+def unauthorized():
+    return JSONResponse(
+        status_code=401,
+        headers={
+            "WWW-Authenticate": "Bearer"
+        },
+        content={
+            "error": "invalid_token",
+            "detail": "Token ausente, invalido, expirado o revocado"
+        }
+    )
+
+@app.get("/internal/validate")
+def validate_token(
+    authorization: str | None = Header(default=None)
+):
+    if not authorization:
+        return unauthorized()
+
+    parts = authorization.split()
+
+    if len(parts) != 2 or parts[0].lower() != "bearer":
+        return unauthorized()
+
+    token = parts[1]
+
+    try:
+        claims = decode_token(token)
+
+    except InvalidTokenError:
+        return unauthorized()
+
+    if is_revoked(claims["jti"]):
+        return unauthorized()
+
+    return JSONResponse(
+        status_code=200,
+        content={
+            "status": "authorized"
+        },
+        headers={
+            "X-Client-ID": claims["sub"],
+            "X-Token-JTI": claims["jti"]
         }
     )
