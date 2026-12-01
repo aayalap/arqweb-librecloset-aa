@@ -1,0 +1,8 @@
+=== MEDICION SIN JWT ===
+Peticiones totales: 100
+Peticiones exitosas: 100
+Peticiones fallidas: 0
+Latencia promedio: 30.965 ms
+Latencia minima: 19.666 ms
+Latencia maxima: 128.900 ms
+Latencia p95: 70.836 ms

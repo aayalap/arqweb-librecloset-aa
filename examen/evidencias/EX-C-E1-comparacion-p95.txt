@@ -1,0 +1,30 @@
+=== MEDICION SIN JWT ===
+Peticiones totales: 100
+Peticiones exitosas: 100
+Peticiones fallidas: 0
+Latencia promedio: 30.965 ms
+Latencia minima: 19.666 ms
+Latencia maxima: 128.900 ms
+Latencia p95: 70.836 ms
+
+=== MEDICION CON JWT ===
+Peticiones totales: 100
+Peticiones exitosas: 100
+Peticiones fallidas: 0
+Latencia promedio: 35.427 ms
+Latencia minima: 23.238 ms
+Latencia maxima: 88.690 ms
+Latencia p95: 79.976 ms
+
+=== COMPARACION DE RENDIMIENTO ===
+Endpoint: GET /v2/calendar
+Protocolo: HTTPS
+Peticiones por escenario: 100
+Modalidad: secuencial
+Intervalo: 0.1 segundos
+Metodo p95: rango mas proximo
+p95 sin JWT: 70.836 ms
+p95 con JWT: 79.976 ms
+Diferencia absoluta: +9.140 ms
+Variacion porcentual: +12.90%
+RESULTADO: MEDICION COMPLETADA
