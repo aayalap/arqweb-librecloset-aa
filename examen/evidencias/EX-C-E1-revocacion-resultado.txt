@@ -1,0 +1,31 @@
+=== PRUEBA R4: REVOCACION JWT ===
+Cliente objetivo: cliente-calendar
+JTI objetivo: 8f41aaff-e7ca-44c1-bfaa-1354e55ff4ed
+
+=== ANTES DE REVOCAR ===
+HTTP antes de revocar: 200
+
+=== REVOCACION POR CLIENTE ADMIN ===
+HTTP revocacion: 200
+{"status":"revoked","jti":"8f41aaff-e7ca-44c1-bfaa-1354e55ff4ed"}
+
+=== DESPUES DE REVOCAR ===
+HTTP/1.1 401 Unauthorized
+Server: nginx/1.24.0 (Ubuntu)
+Date: Tue, 01 Dec 2026 22:33:24 GMT
+Content-Type: application/json
+Content-Length: 129
+Connection: keep-alive
+www-authenticate: Bearer
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
+X-Request-ID: 9ffd7c322a640d96c0cb396f03571129
+
+{"error":"invalid_token","detail":"Token ausente, invalido, expirado o revocado","request_id":"9ffd7c322a640d96c0cb396f03571129"}
+HTTP despues de revocar: 401
+Tiempo observado: 102 ms
+Limite permitido: 5000 ms
+RESULTADO R4: PASA

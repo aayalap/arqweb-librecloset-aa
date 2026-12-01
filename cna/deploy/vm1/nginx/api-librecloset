@@ -63,7 +63,64 @@ server {
         proxy_set_header Content-Length "";
         proxy_set_header Authorization $http_authorization;
         proxy_set_header X-Request-ID $request_id;
+        proxy_set_header X-Required-Scope "";
 
+        proxy_cache off;
+        proxy_connect_timeout 2s;
+        proxy_read_timeout 3s;
+    }
+
+    location = /_auth_calendar {
+        internal;
+        proxy_pass http://auth_svc/internal/validate;
+        proxy_method GET;
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_set_header Authorization $http_authorization;
+        proxy_set_header X-Request-ID $request_id;
+        proxy_set_header X-Required-Scope "calendar:read";
+        proxy_cache off;
+        proxy_connect_timeout 2s;
+        proxy_read_timeout 3s;
+    }
+
+    location = /_auth_stats {
+        internal;
+        proxy_pass http://auth_svc/internal/validate;
+        proxy_method GET;
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_set_header Authorization $http_authorization;
+        proxy_set_header X-Request-ID $request_id;
+        proxy_set_header X-Required-Scope "stats:read";
+        proxy_cache off;
+        proxy_connect_timeout 2s;
+        proxy_read_timeout 3s;
+    }
+
+    location = /_auth_weather {
+        internal;
+        proxy_pass http://auth_svc/internal/validate;
+        proxy_method GET;
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_set_header Authorization $http_authorization;
+        proxy_set_header X-Request-ID $request_id;
+        proxy_set_header X-Required-Scope "weather:read";
+        proxy_cache off;
+        proxy_connect_timeout 2s;
+        proxy_read_timeout 3s;
+    }
+
+    location = /_auth_revoke {
+        internal;
+        proxy_pass http://auth_svc/internal/validate;
+        proxy_method GET;
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_set_header Authorization $http_authorization;
+        proxy_set_header X-Request-ID $request_id;
+        proxy_set_header X-Required-Scope "auth:revoke";
         proxy_cache off;
         proxy_connect_timeout 2s;
         proxy_read_timeout 3s;
@@ -72,6 +129,11 @@ server {
     # Emision de JWT: unica excepcion publica
     location = /v2/auth/token {
         auth_request off;
+        proxy_pass http://auth_svc;
+    }
+
+    location = /v2/auth/revoke {
+        auth_request /_auth_revoke;
         proxy_pass http://auth_svc;
     }
 
