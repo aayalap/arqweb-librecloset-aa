@@ -1,0 +1,48 @@
+
+sequenceDiagram
+    autonumber
+    actor Admin as Cliente administrador
+    actor Cliente as Cliente Calendar
+    participant GW as Gateway Nginx
+    participant Auth as auth-svc
+    participant DB as SQLite
+    participant Cal as calendar-svc
+
+    Cliente->>GW: GET /v2/calendar + JWT
+    GW->>Auth: auth_request + calendar:read
+    Auth->>Auth: Validar firma y expiracion
+    Auth->>DB: Consultar jti revocado
+    DB-->>Auth: No revocado
+    Auth->>Auth: Verificar scope
+    Auth-->>GW: 200 autorizado
+    GW->>Cal: GET /v2/calendar
+    Cal-->>GW: 200 JSON
+    GW-->>Cliente: 200 JSON
+
+    Admin->>GW: POST /v2/auth/revoke + JWT administrador + jti objetivo
+    GW->>Auth: auth_request + auth:revoke
+    Auth->>Auth: Validar JWT y permiso
+    Auth->>DB: Consultar jti del administrador
+    DB-->>Auth: No revocado
+    Auth-->>GW: 200 autorizado
+    GW->>Auth: POST /v2/auth/revoke
+    Auth->>Auth: Revalidar JWT administrador y scope
+    Auth->>DB: Consultar jti del administrador
+    DB-->>Auth: No revocado
+    Auth->>DB: Registrar jti objetivo como revocado
+    DB-->>Auth: Revocacion almacenada
+    Auth-->>GW: 200 JSON revoked
+    GW-->>Admin: 200 JSON revoked
+
+    Cliente->>GW: GET /v2/calendar + mismo JWT
+    GW->>Auth: auth_request + calendar:read
+    Auth->>Auth: Validar firma y expiracion
+    Auth->>DB: Consultar jti revocado
+    DB-->>Auth: Token revocado
+
+    break Token revocado
+        Auth->>Auth: Registrar decision revoked
+        Auth-->>GW: 401 + WWW-Authenticate Bearer
+        GW-->>Cliente: 401 JSON invalid_token
+        Note over GW,Cal: La peticion no se reenvia a calendar-svc
+    end
