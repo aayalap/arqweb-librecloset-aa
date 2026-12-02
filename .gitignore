@@ -1,0 +1,8 @@
+
+# Primer Final - resultados generados
+/resultados/
+
+# Python - archivos temporales
+__pycache__/
+*.pyc
+.pytest_cache/

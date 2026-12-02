@@ -1,0 +1,252 @@
+
+services:
+
+  auth-svc:
+    build:
+      context: ../cna/services/auth-svc
+
+    environment:
+      JWT_SECRET: "${E2E_JWT_SECRET:?JWT de prueba requerido}"
+      AUTH_DATABASE_PATH: /data/auth-test.db
+      E2E_CLIENT_SECRET: "${E2E_CLIENT_SECRET:?Secreto requerido}"
+
+    volumes:
+      - auth_test_data:/data
+
+    mem_limit: 192m
+    restart: "no"
+
+
+  rabbitmq:
+    build:
+      context: ../cna/deploy/rabbitmq
+
+    environment:
+      RABBITMQ_DEFAULT_USER: examen
+      RABBITMQ_DEFAULT_PASS: "${E2E_CLIENT_SECRET}"
+
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+    mem_limit: 384m
+    restart: "no"
+
+
+  setup-topology:
+    image: python:3.12-slim
+
+    command:
+      - python
+      - /app/setup_topology.py
+
+    environment:
+      E2E_CLIENT_SECRET: "${E2E_CLIENT_SECRET}"
+
+    volumes:
+      - ./stubs/setup_topology.py:/app/setup_topology.py:ro
+
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+    mem_limit: 64m
+    restart: "no"
+
+
+  calendar-db:
+    image: postgres:16-alpine
+
+    environment:
+      POSTGRES_USER: calendar
+      POSTGRES_PASSWORD: "${E2E_CLIENT_SECRET}"
+      POSTGRES_DB: calendar
+
+    volumes:
+      - calendar_test_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U calendar -d calendar"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+    mem_limit: 192m
+    restart: "no"
+
+
+  calendar-svc:
+    build:
+      context: ../cna/services/calendar-svc
+
+    environment:
+      DATABASE_URL: "postgresql://calendar:${E2E_CLIENT_SECRET}@calendar-db:5432/calendar"
+      AMQP_URL: "amqp://examen:${E2E_CLIENT_SECRET}@rabbitmq:5672/"
+      QUEUE: calendar.q
+      MONOLITH_PUBLIC_URL: "https://librecloset.arqweb.test"
+      MONOLITH_URL: ""
+      OTEL_SDK_DISABLED: "true"
+
+    depends_on:
+      calendar-db:
+        condition: service_healthy
+
+      setup-topology:
+        condition: service_completed_successfully
+
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+    mem_limit: 192m
+    restart: "no"
+
+
+  stats-db:
+    image: redis:7.4-alpine
+
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+    mem_limit: 64m
+    restart: "no"
+
+
+  wear-stats-svc:
+    build:
+      context: ../cna/services/wear-stats-svc
+
+    environment:
+      REDIS_URL: redis://stats-db:6379/0
+      AMQP_URL: "amqp://examen:${E2E_CLIENT_SECRET}@rabbitmq:5672/"
+      QUEUE: stats.q
+      EXCHANGE: closet.events
+      PUBLISH_WORN: "false"
+      OTEL_SDK_DISABLED: "true"
+
+    depends_on:
+      stats-db:
+        condition: service_healthy
+
+      setup-topology:
+        condition: service_completed_successfully
+
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8000/readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+    mem_limit: 192m
+    restart: "no"
+
+
+  weather-cache:
+    image: redis:7.4-alpine
+
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+    mem_limit: 64m
+    restart: "no"
+
+
+  weather-provider:
+    image: python:3.12-slim
+
+    command:
+      - python
+      - /app/weather_provider.py
+
+    volumes:
+      - ./stubs/weather_provider.py:/app/weather_provider.py:ro
+
+    mem_limit: 64m
+    restart: "no"
+
+
+  weather-svc:
+    build:
+      context: ../cna/services/weather-svc
+
+    environment:
+      REDIS_URL: redis://weather-cache:6379/0
+      OPEN_METEO_URL: http://weather-provider:8000/v1/forecast
+      OTEL_SDK_DISABLED: "true"
+
+    depends_on:
+      weather-cache:
+        condition: service_healthy
+
+      weather-provider:
+        condition: service_started
+
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+    mem_limit: 192m
+    restart: "no"
+
+
+  backend:
+    image: python:3.12-slim
+
+    command:
+      - python
+      - /app/backend.py
+
+    volumes:
+      - ./stubs/backend.py:/app/backend.py:ro
+
+    mem_limit: 64m
+    restart: "no"
+
+
+  gateway:
+    image: nginx:1.28-alpine
+
+    depends_on:
+      auth-svc:
+        condition: service_healthy
+
+      calendar-svc:
+        condition: service_healthy
+
+      wear-stats-svc:
+        condition: service_healthy
+
+      weather-svc:
+        condition: service_healthy
+
+      backend:
+        condition: service_started
+
+    ports:
+      - "127.0.0.1::443"
+
+    volumes:
+      - ${E2E_DIR}/api.conf:/etc/nginx/conf.d/default.conf:ro
+      - ${E2E_DIR}/api-routes:/etc/nginx/snippets/api-routes:ro
+      - ${E2E_DIR}/librecloset.crt:/etc/nginx/ssl/librecloset/librecloset.crt:ro
+      - ${E2E_DIR}/librecloset.key:/etc/nginx/ssl/librecloset/librecloset.key:ro
+
+    mem_limit: 64m
+    restart: "no"
+
+
+volumes:
+  auth_test_data:
+  calendar_test_data:
