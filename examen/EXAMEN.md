@@ -352,6 +352,10 @@ de aproximadamente 102 ms.
 - [Métricas auth-svc](evidencias/EX-C-E1-metricas-auth.txt)
 - [Logs estructurados](evidencias/EX-C-E1-logs-auth.jsonl)
 
+El conjunto completo de capturas, registros HTTPS,
+resultados de pruebas y mediciones se encuentra en el
+[índice de evidencias](evidencias/README.md).
+
 ## 12. Observabilidad
 
 auth-svc expone las métricas:

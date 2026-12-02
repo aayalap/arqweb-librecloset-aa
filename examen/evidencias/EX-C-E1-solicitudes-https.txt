@@ -1,0 +1,1095 @@
+]633;E;echo "EX-C-E1 - Evidencias HTTPS";576dd597-97f0-4eeb-bd7b-9ebec5718977]633;CEX-C-E1 - Evidencias HTTPS
+Variante C - LibreCloset
+2026-12-02T12:05:42-03:00
+Gateway: https://api.librecloset.arqweb.test
+Certificado TLS verificado mediante --cacert
+
+========================================
+01 - Calendar sin JWT
+2026-12-02T12:06:17-03:00
+client_id: null
+jti: null
+----------------------------------------
+HTTP/1.1 401 Unauthorized
+Server: nginx/1.24.0 (Ubuntu)
+Date: Wed, 02 Dec 2026 15:06:17 GMT
+Content-Type: application/json
+Content-Length: 129
+Connection: keep-alive
+www-authenticate: Bearer
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
+X-Request-ID: ca6756024e02b371d2753ce5a0be7545
+
+{"error":"invalid_token","detail":"Token ausente, invalido, expirado o revocado","request_id":"ca6756024e02b371d2753ce5a0be7545"}
+
+========================================
+02 - Calendar con JWT valido
+2026-12-02T12:06:28-03:00
+client_id: cliente-calendar
+jti: f2c43ce1-c6c6-4a81-a77d-8fd391851318
+----------------------------------------
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Wed, 02 Dec 2026 15:06:29 GMT
+Content-Type: application/json
+Content-Length: 62
+Connection: keep-alive
+x-request-id: d92699634bd082394085fabb42c6ad86
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
+X-Request-ID: d92699634bd082394085fabb42c6ad86
+
+{"from":"2026-11-25","to":"2026-12-09","count":0,"entries":[]}
+
+========================================
+03 - Stats con scope insuficiente
+2026-12-02T12:06:40-03:00
+client_id: cliente-calendar
+jti: f2c43ce1-c6c6-4a81-a77d-8fd391851318
+----------------------------------------
+HTTP/1.1 403 Forbidden
+Server: nginx/1.24.0 (Ubuntu)
+Date: Wed, 02 Dec 2026 15:06:40 GMT
+Content-Type: application/json
+Content-Length: 78
+Connection: keep-alive
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
+X-Request-ID: 269644ebe0bd05de52be4df55ac787f2
+
+{"error":"insufficient_scope","request_id":"269644ebe0bd05de52be4df55ac787f2"}
+
+========================================
+04 - Stats autorizado
+2026-12-02T12:06:52-03:00
+client_id: cliente-consulta
+jti: 8252dfa9-ca85-4591-9b27-b2edaed85b4b
+----------------------------------------
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Wed, 02 Dec 2026 15:06:52 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 125
+Connection: keep-alive
+x-request-id: 41524f30f4cbc18e85a1b6b078d31ac7
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
+X-Request-ID: 41524f30f4cbc18e85a1b6b078d31ac7
+
+{"count":4,"outfits":[{"outfit_id":999,"worn":1},{"outfit_id":6,"worn":1},{"outfit_id":4,"worn":1},{"outfit_id":3,"worn":1}]}
+
+========================================
+05 - Weather autorizado
+2026-12-02T12:07:03-03:00
+client_id: cliente-consulta
+jti: 8252dfa9-ca85-4591-9b27-b2edaed85b4b
+----------------------------------------
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Wed, 02 Dec 2026 15:07:07 GMT
+Content-Type: application/json
+Content-Length: 221
+Connection: keep-alive
+x-request-id: c72f0be18a3f8e81fca9be148e322eb8
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
+X-Request-ID: c72f0be18a3f8e81fca9be148e322eb8
+
+{"location":{"lat":-25.28,"lon":-57.63},"unit":"celsius","circuit":"closed","cache":"miss","days":[{"date":"2026-12-02","weathercode":95,"temperature_max":30.0,"temperature_min":22.1,"precipitation_probability_max":100}]}
+
+========================================
+06 - Calendar con scope insuficiente
+2026-12-02T12:07:11-03:00
+client_id: cliente-consulta
+jti: 8252dfa9-ca85-4591-9b27-b2edaed85b4b
+----------------------------------------
+HTTP/1.1 403 Forbidden
+Server: nginx/1.24.0 (Ubuntu)
+Date: Wed, 02 Dec 2026 15:07:11 GMT
+Content-Type: application/json
+Content-Length: 78
+Connection: keep-alive
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
+X-Request-ID: f2d69659723693618bc885b6c03975f7
+
+{"error":"insufficient_scope","request_id":"f2d69659723693618bc885b6c03975f7"}
+
+========================================
+07 - Calendar con cliente administrador
+2026-12-02T12:07:22-03:00
+client_id: cliente-admin
+jti: 350467d6-0354-4dca-98c5-1ca740158959
+----------------------------------------
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Wed, 02 Dec 2026 15:07:22 GMT
+Content-Type: application/json
+Content-Length: 62
+Connection: keep-alive
+x-request-id: 18a007792cfc7eebc638db7398e8de78
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
+X-Request-ID: 18a007792cfc7eebc638db7398e8de78
+
+{"from":"2026-11-25","to":"2026-12-09","count":0,"entries":[]}
+
+========================================
+08 - Revocacion sin permiso
+2026-12-02T12:07:30-03:00
+client_id: cliente-consulta
+jti: 8252dfa9-ca85-4591-9b27-b2edaed85b4b
+----------------------------------------
+HTTP/1.1 403 Forbidden
+Server: nginx/1.24.0 (Ubuntu)
+Date: Wed, 02 Dec 2026 15:07:30 GMT
+Content-Type: application/json
+Content-Length: 78
+Connection: keep-alive
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
+X-Request-ID: 30cbc88e0d45f0c8c97770aca42255b3
+
+{"error":"insufficient_scope","request_id":"30cbc88e0d45f0c8c97770aca42255b3"}
+
+========================================
+09 - Revocacion autorizada
+2026-12-02T12:07:41-03:00
+client_id: cliente-admin
+jti: 350467d6-0354-4dca-98c5-1ca740158959
+----------------------------------------
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Wed, 02 Dec 2026 15:07:41 GMT
+Content-Type: application/json
+Content-Length: 65
+Connection: keep-alive
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
+X-Request-ID: 0bffa2bfeace695ebd801f1dcc8b2e5a
+
+{"status":"revoked","jti":"f2c43ce1-c6c6-4a81-a77d-8fd391851318"}
+
+========================================
+10 - Calendar con JWT revocado
+2026-12-02T12:07:48-03:00
+client_id: cliente-calendar
+jti: f2c43ce1-c6c6-4a81-a77d-8fd391851318
+----------------------------------------
+HTTP/1.1 401 Unauthorized
+Server: nginx/1.24.0 (Ubuntu)
+Date: Wed, 02 Dec 2026 15:07:48 GMT
+Content-Type: application/json
+Content-Length: 129
+Connection: keep-alive
+www-authenticate: Bearer
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
+X-Request-ID: 2a2fe313484df0e3b4f386ddd41b5d7c
+
+{"error":"invalid_token","detail":"Token ausente, invalido, expirado o revocado","request_id":"2a2fe313484df0e3b4f386ddd41b5d7c"}
+
+========================================
+11 - Calendar antes de detener auth-svc
+2026-12-02T12:11:30-03:00
+client_id: cliente-calendar
+jti: 78230499-ec40-4bc9-89fb-07a7592c7414
+----------------------------------------
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Wed, 02 Dec 2026 15:11:30 GMT
+Content-Type: application/json
+Content-Length: 62
+Connection: keep-alive
+x-request-id: a08cdfda720612de6f026622bac82935
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
+X-Request-ID: a08cdfda720612de6f026622bac82935
+
+{"from":"2026-11-25","to":"2026-12-09","count":0,"entries":[]}
+
+========================================
+12 - Calendar durante caida de auth-svc
+2026-12-02T12:11:55-03:00
+client_id: cliente-calendar
+jti: 78230499-ec40-4bc9-89fb-07a7592c7414
+----------------------------------------
+HTTP/1.1 503 Service Temporarily Unavailable
+Server: nginx/1.24.0 (Ubuntu)
+Date: Wed, 02 Dec 2026 15:11:55 GMT
+Content-Type: application/json
+Content-Length: 121
+Connection: close
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
+X-Request-ID: fdaf774c5dc1ca6b4289c9d47a1b353c
+
+{"error":"service_unavailable","detail":"el servicio no esta disponible","request_id":"fdaf774c5dc1ca6b4289c9d47a1b353c"}
+
+========================================
+13 - Calendar sin JWT durante caida de auth-svc
+2026-12-02T12:12:05-03:00
+client_id: null
+jti: null
+----------------------------------------
+HTTP/1.1 503 Service Temporarily Unavailable
+Server: nginx/1.24.0 (Ubuntu)
+Date: Wed, 02 Dec 2026 15:12:05 GMT
+Content-Type: application/json
+Content-Length: 121
+Connection: close
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
+X-Request-ID: fcd0c07c601459427dff66d6d941b397
+
+{"error":"service_unavailable","detail":"el servicio no esta disponible","request_id":"fcd0c07c601459427dff66d6d941b397"}
+
+========================================
+14 - Monolito durante caida de auth-svc
+2026-12-02T12:12:14-03:00
+client_id: null
+jti: null
+----------------------------------------
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Wed, 02 Dec 2026 15:12:14 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 34090
+Connection: keep-alive
+x-content-type-options: nosniff
+x-frame-options: DENY
+referrer-policy: strict-origin-when-cross-origin
+strict-transport-security: max-age=31536000; includeSubDomains
+content-security-policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: https://static.cloudflareinsights.com; worker-src 'self' blob:; frame-ancestors 'none';
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="viewport-fit=cover, width=device-width, initial-scale=1.0"
+    />
+    <meta name="description" content="Self-hosted wardrobe organizer. Catalog clothes with photos, build outfits, and install as an offline PWA. Free and open-source. No subscription, no ads." />
+    <link rel="canonical" href="https://librecloset.arqweb.test/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://librecloset.arqweb.test/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Libre Closet - Free Self-Hosted Wardrobe Organizer" />
+    <meta property="og:description" content="Self-hosted wardrobe organizer. Catalog clothes with photos, build outfits, and install as an offline PWA. Free and open-source. No subscription, no ads." />
+    <meta property="og:image" content="https://librecloset.arqweb.test/assets/lazztech_icon.png" />
+    <meta property="og:image:width" content="1000" />
+    <meta property="og:image:height" content="1000" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta property="twitter:domain" content="https://librecloset.arqweb.test" />
+    <meta property="twitter:url" content="https://librecloset.arqweb.test/" />
+    <meta name="twitter:title" content="Libre Closet - Free Self-Hosted Wardrobe Organizer" />
+    <meta name="twitter:description" content="Self-hosted wardrobe organizer. Catalog clothes with photos, build outfits, and install as an offline PWA. Free and open-source. No subscription, no ads." />
+    <meta name="twitter:image" content="https://librecloset.arqweb.test/assets/lazztech_icon.png" />
+    <meta property="og:site_name" content="My C-Closet" />
+
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/assets/lazztech_icon.png" />
+
+
+    <meta name="htmx-config" content='{"globalViewTransitions": "true"}' />
+    <meta name="htmx-config" content='{"disableInheritance":true}' />
+
+    <title>
+      Libre Closet - Free Self-Hosted Wardrobe Organizer
+    </title>
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    <script defer src="/modules/htmx.min.js"></script>
+    <script defer src="/modules/_hyperscript.min.js"></script>
+    <script defer src="/modules/Sortable.min.js"></script>
+    <script defer src="/modules/sse.js"></script>
+    <script defer src="/js/color-multiselect.js" defer></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "onnxruntime-web": "/modules/onnxruntime-web/dist/ort.all.bundle.min.mjs",
+          "onnxruntime-web/webgpu": "/modules/onnxruntime-web/dist/ort.webgpu.bundle.min.mjs"
+        }
+      }
+    </script>
+    <script type="module" src="/modules/pwa-install.bundle.js"></script>
+
+    <link rel="preconnect" href="https://static.cloudflareinsights.com" />
+    <link href="/bundle.css" rel="preload" as="style" />
+    <link href="/bundle.css" rel="stylesheet" />
+    <script>
+      window.KNOWN_COLORS = new Set(["red","pink","orange","yellow","green","blue","purple","black","white","grey","beige","brown","gold","silver","pattern","other"]);
+    </script>
+  </head>
+
+  <body hx-boost="true" hx-ext="sse" class="h-screen flex flex-col">
+     <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@id": "https://librecloset.arqweb.test/#organization",
+    "@type": "Organization",
+    "name": "Lazztech",
+    "url": "https://lazztech.com",
+    "logo": "https://librecloset.lazz.tech/assets/lazztech_icon.webp",
+    "description": "Creator of Libre Closet — free, open-source, self-hosted wardrobe organizer.",
+    "sameAs": [
+      "https://github.com/lazztech",
+      "https://github.com/lazztech/libre-closet"
+    ]
+  }
+</script>
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@id": "https://librecloset.arqweb.test/#website",
+    "@type": "WebSite",
+    "name": "My C-Closet",
+    "url": "https://librecloset.arqweb.test/",
+    "description": "Self-hosted wardrobe organizer. Catalog clothes with photos, build outfits, and install as an offline PWA. Free and open-source. No subscription, no ads.",
+    "inLanguage": "en_US",
+    "publisher": {
+      "@id": "https://librecloset.arqweb.test/#organization"
+    },
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": "https://librecloset.arqweb.test//wardrobe?q={search_term_string}",
+      "query-input": "required name=search_term_string"
+    }
+  }
+</script>
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@id": "https://librecloset.arqweb.test/#software",
+    "@type": "WebApplication",
+    "name": "My C-Closet",
+    "applicationCategory": "LifestyleApplication",
+    "operatingSystem": "Linux, Web",
+    "browserRequirements": "Requires a modern browser with Service Worker support",
+    "author": {
+      "@id": "https://librecloset.arqweb.test/#organization"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "url": "https://librecloset.arqweb.test/",
+    "description": "Self-hosted wardrobe organizer. Catalog clothes with photos, build outfits, and install as an offline PWA. Free and open-source. No subscription, no ads.",
+    "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+    "featureList": "https://librecloset.arqweb.test/#features"
+  }
+</script>
+
+<div class="drawer navbar">
+  <input id="my-drawer-2" type="checkbox" class="drawer-toggle" />
+  <div class="drawer-content flex flex-col">
+    <!-- Navbar -->
+    <div class="navbar bg-base-300 w-full">
+      <div class="flex-none lg:hidden">
+        <label
+          for="my-drawer-2"
+          aria-label="open sidebar"
+          class="btn btn-square btn-ghost"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            class="inline-block h-6 w-6 stroke-current"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 6h16M4 12h16M4 18h16"
+            ></path>
+          </svg>
+        </label>
+      </div>
+      <a class="mx-2 flex flex-row gap-2 pt-1" href="/">
+        <img
+          src="/assets/lazztech_title.svg"
+          alt="Lazztech"
+          class="h-6 w-auto dark:invert"
+          width="1370"
+          height="356"
+          fetchpriority="high"
+        />
+        <span class="text-lg">| My C-Closet</span>
+        <div class="relative size-6">
+          <div id="offline-indicator" class="absolute inset-0">
+            <span
+              id="loading"
+              class="htmx-indicator loading loading-ring loading-sm"
+            ></span>
+          </div>
+        </div>
+      </a>
+      <div class="hidden flex-none ml-auto lg:block pt-1">
+        <ul class="menu menu-horizontal">
+          <!-- Navbar menu content here -->
+             <li><a href="/auth/login">Login</a></li>
+
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="drawer-side pt-16">
+    <label
+      for="my-drawer-2"
+      aria-label="close sidebar"
+      class="drawer-overlay"
+    ></label>
+    <ul class="menu bg-base-200 min-h-full w-80 p-4 pt-8">
+      <!-- Sidebar content here -->
+         <li><a href="/auth/login">Login</a></li>
+
+    </ul>
+  </div>
+</div>
+
+<main>
+  <section class="hero min-h-screen bg-base-200">
+    <div class="hero-content text-center flex-col gap-8 py-24 px-4">
+      <div class="flex justify-center">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke-width="1"
+          stroke="currentColor"
+          data-src="https://cdn.hugeicons.com/icons/hanger-stroke-rounded.svg?v=1.0.0"
+          xmlns:xlink="http://www.w3.org/1999/xlink"
+          role="img"
+          class="size-24 text-primary"
+        >
+          <path
+            d="M4.12572 15.3668L10.1284 11.9903C10.7234 11.6556 11.3252 11.5 12 11.5C12.6748 11.5 13.2766 11.6556 13.8716 11.9903L19.8743 15.3668C20.5697 15.7579 21 16.4937 21 17.2916C21 18.5113 20.0113 19.5 18.7916 19.5H5.20841C3.98874 19.5 3 18.5113 3 17.2916C3 16.4937 3.43034 15.7579 4.12572 15.3668Z"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></path>
+          <path
+            d="M10 6.40476C10 5.35279 10.8954 4.5 12 4.5C13.1046 4.5 14 5.35279 14 6.40476C14 7.12453 13.5808 7.75106 12.9623 8.07498C12.473 8.33119 12 8.75724 12 9.30952V11.5"
+            stroke-width="1.5"
+            stroke-linecap="round"
+          ></path>
+        </svg>
+      </div>
+      <div class="max-w-2xl">
+        <div class="badge badge-primary badge-outline mb-4">
+          Free &amp; open source · AGPL-3.0
+        </div>
+        <h1 class="text-5xl font-bold mb-4">Your wardrobe. Your data.</h1>
+        <p class="text-lg text-base-content/70 mb-8">
+          Libre Closet is a free, open-source, self-hosted wardrobe organizer. Catalog your clothes with photos, build outfits, and keep your style data on your own server - no subscriptions, no ads, and no third-party tracking.
+        </p>
+        <div class="flex flex-wrap gap-3 justify-center">
+          <a href="/wardrobe" class="btn btn-primary btn-lg"
+            >Open Wardrobe</a
+          >
+
+          <a
+            href="https://github.com/lazztech/libre-closet"
+            target="_blank"
+            rel="noopener"
+            hx-boost="false"
+            class="btn btn-ghost btn-lg gap-2"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              class="size-5"
+            >
+              <path
+                d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"
+              />
+            </svg>
+            GitHub
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-20 bg-base-100 overflow-hidden">
+    <div class="max-w-5xl mx-auto px-4">
+      <h2 class="text-3xl font-bold text-center mb-12">
+        See it in action
+      </h2>
+    </div>
+    <div class="carousel carousel-center w-full gap-6 px-8 pb-4">
+      <div
+        id="screenshot-1"
+        class="carousel-item flex flex-col gap-2 w-[85vw] md:w-auto"
+      >
+        <img
+          src="/assets/screenshots/Screenshot_mobile_1.webp"
+          alt="Wardrobe grid view on mobile"
+          width="1179"
+          height="2556"
+          class="rounded-xl shadow-md w-full h-auto md:h-[36rem] md:w-auto object-cover"
+          loading="lazy"
+        />
+        <figcaption class="text-xs text-center text-base-content/60">
+          Wardrobe
+        </figcaption>
+      </div>
+      <div
+        id="screenshot-2"
+        class="carousel-item flex flex-col gap-2 w-[85vw] md:w-auto"
+      >
+        <img
+          src="/assets/screenshots/Screenshot_mobile_2.webp"
+          alt="Outfits view on mobile"
+          width="1179"
+          height="2556"
+          class="rounded-xl shadow-md w-full h-auto md:h-[36rem] md:w-auto object-cover"
+          loading="lazy"
+        />
+        <figcaption class="text-xs text-center text-base-content/60">
+          Outfits
+        </figcaption>
+      </div>
+      <div
+        id="screenshot-3"
+        class="carousel-item flex flex-col gap-2 w-[85vw] md:w-auto"
+      >
+        <img
+          src="/assets/screenshots/Screenshot_mobile_3.webp"
+          alt="Outfit schedule view on mobile"
+          width="1179"
+          height="2556"
+          class="rounded-xl shadow-md w-full h-auto md:h-[36rem] md:w-auto object-cover"
+          loading="lazy"
+        />
+        <figcaption class="text-xs text-center text-base-content/60">
+          Outfit schedule
+        </figcaption>
+      </div>
+      <div
+        id="screenshot-4"
+        class="carousel-item flex flex-col gap-2 w-[85vw] md:w-auto"
+      >
+        <img
+          src="/assets/screenshots/Screenshot_mobile_4.webp"
+          alt="Outfit builder on mobile"
+          width="1179"
+          height="2556"
+          class="rounded-xl shadow-md w-full h-auto md:h-[36rem] md:w-auto object-cover"
+          loading="lazy"
+        />
+        <figcaption class="text-xs text-center text-base-content/60">
+          Outfit builder
+        </figcaption>
+      </div>
+    </div>
+    <div class="flex justify-center gap-2 mt-4">
+      <a href="#screenshot-1" class="btn btn-xs btn-circle">1</a>
+      <a href="#screenshot-2" class="btn btn-xs btn-circle">2</a>
+      <a href="#screenshot-3" class="btn btn-xs btn-circle">3</a>
+      <a href="#screenshot-4" class="btn btn-xs btn-circle">4</a>
+    </div>
+  </section>
+
+  <section id="features" class="py-20 px-4 bg-base-100">
+    <div class="max-w-5xl mx-auto">
+      <h2 class="text-3xl font-bold text-center mb-12">
+        Everything you need, nothing you don&#x27;t
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="card bg-base-200 shadow-sm">
+          <div class="card-body items-center text-center gap-3">
+            <div class="text-primary">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="1.5"
+                stroke="currentColor"
+                class="size-10"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 0 1 0 3.75H5.625a1.875 1.875 0 0 1 0-3.75Z"
+                />
+              </svg>
+            </div>
+            <h3 class="card-title text-base">
+              Clueless-inspired outfit builder
+            </h3>
+            <p class="text-sm text-base-content/70">
+              Mix and match garments with a visual, drag-and-drop outfit builder. Inspired by the Clueless closet interface, compose complete looks in seconds and save them for later.
+            </p>
+          </div>
+        </div>
+        <div class="card bg-base-200 shadow-sm">
+          <div class="card-body items-center text-center gap-3">
+            <div class="text-primary">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="1.5"
+                stroke="currentColor"
+                class="size-10"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-6h.008v.008H12v-.008ZM12 15h.008v.008H12V15Zm0 2.25h.008v.008H12v-.008ZM9.75 15h.008v.008H9.75V15Zm0 2.25h.008v.008H9.75v-.008ZM7.5 15h.008v.008H7.5V15Zm0 2.25h.008v.008H7.5v-.008Zm6.75-4.5h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V15Zm0 2.25h.008v.008h-.008v-.008Zm2.25-4.5h.008v.008H16.5v-.008Zm0 2.25h.008v.008H16.5V15Z"
+                />
+              </svg>
+            </div>
+            <h3 class="card-title text-base">
+              Outfit scheduling
+            </h3>
+            <p class="text-sm text-base-content/70">
+              Plan what to wear ahead of time on a visual calendar. Schedule outfits for the week, track what you&#x27;ve worn, and avoid repeating looks unintentionally.
+            </p>
+          </div>
+        </div>
+        <div class="card bg-base-200 shadow-sm">
+          <div class="card-body items-center text-center gap-3">
+            <div class="text-primary">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="1.5"
+                stroke="currentColor"
+                class="size-10"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456ZM16.894 20.567 16.5 21.75l-.394-1.183a2.25 2.25 0 0 0-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 0 0 1.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 0 0 1.423 1.423l1.183.394-1.183.394a2.25 2.25 0 0 0-1.423 1.423Z"
+                />
+              </svg>
+            </div>
+            <h3 class="card-title text-base">
+              Background removal
+            </h3>
+            <p class="text-sm text-base-content/70">
+              Clean up garment photos automatically with on-device AI background removal. No image editing skills needed - snap a photo and let the ML model isolate your clothing on any background. Runs client-side, so your server needs no GPU or expensive hardware.
+            </p>
+          </div>
+        </div>
+        <div class="card bg-base-200 shadow-sm">
+          <div class="card-body items-center text-center gap-3">
+            <div class="text-primary">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="1.5"
+                stroke="currentColor"
+                class="size-10"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 0 0 5.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 0 0 9.568 3Z"
+                />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M6 6h.008v.008H6V6Z"
+                />
+              </svg>
+            </div>
+            <h3 class="card-title text-base">
+              Custom categories
+            </h3>
+            <p class="text-sm text-base-content/70">
+              Adapt garment categories to your own closet rather than forcing your style into rigid defaults. Create custom types, rename existing ones, and organize your wardrobe your way.
+            </p>
+          </div>
+        </div>
+        <div class="card bg-base-200 shadow-sm">
+          <div class="card-body items-center text-center gap-3">
+            <div class="text-primary">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="1.5"
+                stroke="currentColor"
+                class="size-10"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"
+                />
+              </svg>
+            </div>
+            <h3 class="card-title text-base">
+              Privacy first
+            </h3>
+            <p class="text-sm text-base-content/70">
+              Your wardrobe data never leaves your server. Unlike SaaS alternatives that mine your clothing preferences, Libre Closet runs entirely on your hardware with no tracking, no ads, and no third parties.
+            </p>
+          </div>
+        </div>
+        <div class="card bg-base-200 shadow-sm">
+          <div class="card-body items-center text-center gap-3">
+            <div class="text-primary">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="1.5"
+                stroke="currentColor"
+                class="size-10"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M10.5 1.5H8.25A2.25 2.25 0 0 0 6 3.75v16.5a2.25 2.25 0 0 0 2.25 2.25h7.5A2.25 2.25 0 0 0 18 20.25V3.75a2.25 2.25 0 0 0-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 8.25h3m-3 3.75h3m-3 3.75h3"
+                />
+              </svg>
+            </div>
+            <h3 class="card-title text-base">Offline-ready PWA</h3>
+            <p class="text-sm text-base-content/70">
+              Install to your home screen and use it without an internet connection. The progressive web app works on desktop and mobile, syncing data locally for instant access even when you&#x27;re offline.
+            </p>
+          </div>
+        </div>
+        <div class="card bg-base-200 shadow-sm">
+          <div class="card-body items-center text-center gap-3">
+            <div class="text-primary">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="1.5"
+                stroke="currentColor"
+                class="size-10"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M21.75 17.25v-.228a4.5 4.5 0 0 0-.12-1.03l-2.268-9.64a3.375 3.375 0 0 0-3.285-2.602H7.923a3.375 3.375 0 0 0-3.285 2.602l-2.268 9.64a4.5 4.5 0 0 0-.12 1.03v.228m19.5 0a3 3 0 0 1-3 3H5.25a3 3 0 0 1-3-3m19.5 0a3 3 0 0 0-3-3H5.25a3 3 0 0 0-3 3m16.5 0h.008v.008h-.008v-.008Zm-3 0h.008v.008h-.008v-.008Z"
+                />
+              </svg>
+            </div>
+            <h3 class="card-title text-base">
+              One-command deploy
+            </h3>
+            <p class="text-sm text-base-content/70">
+              Self-host in seconds with Docker on any Linux server, NAS, or Raspberry Pi. Your data stays on your infrastructure - no vendor lock-in, no monthly bills.
+            </p>
+          </div>
+        </div>
+        <div class="card bg-base-200 shadow-sm">
+          <div class="card-body items-center text-center gap-3">
+            <div class="text-primary">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="1.5"
+                stroke="currentColor"
+                class="size-10"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M10.5 21l5.25-11.25L21 21m-9-3h7.5M3 5.621a48.474 48.474 0 0 1 6-.371m0 0c1.12 0 2.233.038 3.334.114M9 5.25V3m3.334 2.364C11.176 10.658 7.69 15.08 3 17.502m9.334-12.138c.896.061 1.785.147 2.666.257m-4.589 8.495a18.023 18.023 0 0 1-3.827-5.802"
+                />
+              </svg>
+            </div>
+            <h3 class="card-title text-base">
+              Multilingual
+            </h3>
+            <p class="text-sm text-base-content/70">
+              Available in English, Italian, French, Russian, German, Spanish, and Danish with community-contributed translations. Use Libre Closet in your preferred language.
+            </p>
+          </div>
+        </div>
+        <div class="card bg-base-200 shadow-sm">
+          <div class="card-body items-center text-center gap-3">
+            <div class="text-primary">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="1.5"
+                stroke="currentColor"
+                class="size-10"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186Zm0-12.814a2.25 2.25 0 1 0 3.935-2.185 2.25 2.25 0 0 0-3.935 2.185Z"
+                />
+              </svg>
+            </div>
+            <h3 class="card-title text-base">
+              Wardrobe sharing
+            </h3>
+            <p class="text-sm text-base-content/70">
+              Share your wardrobe with friends, family, or a personal stylist. Grant VIEW access for browsing or MANAGE access for collaborative editing - you control the permissions.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-20 px-4 bg-base-200">
+    <div class="max-w-3xl mx-auto text-center">
+      <h2 class="text-3xl font-bold mb-6">Why self-host your wardrobe?</h2>
+      <p class="text-base-content/70 leading-relaxed">
+        Most wardrobe apps are SaaS products that store your clothing data on their servers, analyze your preferences for advertising, and can disappear overnight taking your catalog with them. Libre Closet takes a different approach: it runs on your own hardware, stores data in a local SQLite or Postgres database you control, and is licensed under the AGPL-3.0 to guarantee it remains free and open forever. You get all the features of a modern wardrobe organizer - visual outfit building, background removal, scheduling, sharing - without surrendering your personal style data to a corporation.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-20 px-4 bg-base-200">
+    <div class="max-w-2xl mx-auto text-center">
+      <h2 class="text-3xl font-bold mb-4">Self-host in seconds</h2>
+      <p class="text-base-content/70 mb-8">Run Libre Closet on your own server, NAS, or Raspberry Pi with a single Docker command.</p>
+      <div class="mockup-code text-left text-sm">
+        <pre data-prefix="$"><code>docker run -d \
+  -p 3000:3000 \
+  -v librecloset_data:/app/data \
+  ghcr.io/lazztech/libre-closet</code></pre>
+      </div>
+      <p class="text-xs text-base-content/70 mt-4">
+        See the README for docker-compose and environment variable options.
+      </p>
+    </div>
+  </section>
+
+  <footer
+    class="footer footer-center py-8 bg-base-100 text-base-content/80 text-sm pb-28"
+  >
+    <div class="flex flex-col items-center gap-3">
+      <div class="flex items-center gap-2">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke-width="1.5"
+          stroke="currentColor"
+          class="size-5"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M9 3.75H6.912a2.25 2.25 0 0 0-2.15 1.588L2.35 13.177a2.25 2.25 0 0 0-.1.661V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 0 0-2.15-1.588H15M2.25 13.5h3.86a2.251 2.251 0 0 1 2.012 1.244l.256.512a2.251 2.251 0 0 0 2.013 1.244h3.218a2.251 2.251 0 0 0 2.013-1.244l.256-.512a2.251 2.251 0 0 1 2.013-1.244h3.859M12 3v8.25m0 0-3-3m3 3 3-3"
+          />
+        </svg>
+        <span class="font-semibold">Libre Closet</span>
+      </div>
+      <p>
+        Free &amp; open source · AGPL-3.0 &middot;
+        <a
+          href="https://github.com/lazztech/libre-closet"
+          target="_blank"
+          rel="noopener"
+          hx-boost="false"
+          class="link link-hover"
+          >GitHub</a
+        >
+      </p>
+      <p>
+        <a href="/privacy" class="link link-hover text-xs">Privacy</a>
+        &nbsp;&middot;&nbsp;
+        <a href="/terms" class="link link-hover text-xs">Terms</a>
+        &nbsp;&middot;&nbsp;
+        <a href="/about" class="link link-hover text-xs">About</a>
+      </p>
+      <p>
+        Made with ♥ by
+        <a
+          href="https://lazztech.com"
+          target="_blank"
+          rel="noopener"
+          hx-boost="false"
+          class="link link-hover"
+          >Lazztech LLC</a
+        >
+      </p>
+    </div>
+  </footer>
+</main>
+
+<div class='dock'>
+  <a  href='/wardrobe'>
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+      <path
+        d="M4.12572 15.3668L10.1284 11.9903C10.7234 11.6556 11.3252 11.5 12 11.5C12.6748 11.5 13.2766 11.6556 13.8716 11.9903L19.8743 15.3668C20.5697 15.7579 21 16.4937 21 17.2916C21 18.5113 20.0113 19.5 18.7916 19.5H5.20841C3.98874 19.5 3 18.5113 3 17.2916C3 16.4937 3.43034 15.7579 4.12572 15.3668Z"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        data-src="https://cdn.hugeicons.com/icons/hanger-stroke-rounded.svg?v=1.0.0"
+      ></path>
+      <path
+        d="M10 6.40476C10 5.35279 10.8954 4.5 12 4.5C13.1046 4.5 14 5.35279 14 6.40476C14 7.12453 13.5808 7.75106 12.9623 8.07498C12.473 8.33119 12 8.75724 12 9.30952V11.5"
+        stroke-width="1.5"
+        stroke-linecap="round"
+      ></path>
+    </svg>
+    <span class='dock-label'>Wardrobe</span>
+  </a>
+  <a  href='/outfits'>
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12" />
+    </svg>
+    <span class='dock-label'>Outfits</span>
+  </a>
+  <a  href='/calendar'>
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-6h.008v.008H12v-.008ZM12 15h.008v.008H12V15Zm0 2.25h.008v.008H12v-.008ZM9.75 15h.008v.008H9.75V15Zm0 2.25h.008v.008H9.75v-.008ZM7.5 15h.008v.008H7.5V15Zm0 2.25h.008v.008H7.5v-.008Zm6.75-4.5h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V15Zm0 2.25h.008v.008h-.008v-.008Zm2.25-4.5h.008v.008H16.5v-.008Zm0 2.25h.008v.008H16.5V15Z" />
+    </svg>
+    <span class='dock-label'>Calendar</span>
+  </a>
+</div>
+    <script type="module">
+      // This code sample uses features introduced in Workbox v6.
+      import { Workbox } from '/modules/workbox-window.prod.mjs';
+      import PullToRefresh from '/modules/pulltorefresh/index.esm.js';
+
+      if ('serviceWorker' in navigator) {
+        const wb = new Workbox('/sw.js');
+
+        // When an updated SW takes control of this page (via skipWaiting +
+        // clientsClaim), set a flag rather than reloading immediately.
+        // Immediate reloads cause a black screen on long-lived htmx-boosted
+        // pages because the new SW isn't ready to serve mid-session requests.
+        wb.addEventListener('controlling', (event) => {
+          if (event.isUpdate) {
+            window.__swUpdated = true;
+          }
+        });
+
+        // On the user's next htmx GET navigation after a SW update, cancel
+        // the htmx XHR and do a full page navigation to the destination
+        // instead. window.location.reload() would drop the user on the
+        // current URL, not where they were trying to go.
+        // Non-GET requests (form submits etc.) are passed through — they use
+        // NetworkFirst so the SW doesn't cache them and they reach the server
+        // regardless of which SW is in control.
+        document.addEventListener('htmx:beforeRequest', (event) => {
+          if (
+            window.__swUpdated &&
+            event.detail.requestConfig.boosted &&
+            event.detail.requestConfig.verb === 'get'
+          ) {
+            event.preventDefault();
+            window.location.href = event.detail.requestConfig.path;
+          }
+        });
+
+        // Register the service worker
+        wb.register().then(() => {
+          console.log('Service Worker registered');
+
+          // Check for access_token cookie first
+          if (
+            document.cookie
+              .split('; ')
+              .find((row) => row.startsWith('access_token='))
+          ) {
+            // If authenticated set up web push notifications
+            import('/js/webPush.js').then((module) => {
+              module.default
+                .subscribe()
+                .catch((err) =>
+                  console.warn('Web push subscription failed:', err),
+                );
+            });
+          } else {
+            console.log('Not authenticated - skipping web push subscription');
+          }
+        });
+      }
+
+      // https://stackoverflow.com/questions/75972895/ios-pwa-how-to-re-enable-pull-to-refresh
+      const iosStandalone = window.navigator.standalone === true;
+      if (iosStandalone) {
+        // If iosStandalone; pull to refresh is needed
+        PullToRefresh.init({
+          mainElement: 'main',
+          onRefresh() {
+            location.reload();
+          },
+        });
+      }
+    </script>
+    <pwa-install id="pwa-install" manifest-url="/manifest.json"></pwa-install>
+    <script type="text/javascript">
+      var pwaInstall = document.getElementById('pwa-install');
+    </script>
+  </body>
+</html>
+
+
+========================================
+15 - Calendar despues de recuperar auth-svc
+2026-12-02T12:13:29-03:00
+client_id: cliente-calendar
+jti: 78230499-ec40-4bc9-89fb-07a7592c7414
+----------------------------------------
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Wed, 02 Dec 2026 15:13:29 GMT
+Content-Type: application/json
+Content-Length: 62
+Connection: keep-alive
+x-request-id: 0994f023c57a25a9f5d93170e4ba047c
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
+X-Request-ID: 0994f023c57a25a9f5d93170e4ba047c
+
+{"from":"2026-11-25","to":"2026-12-09","count":0,"entries":[]}
